@@ -522,6 +522,8 @@ body[data-g=seenjeem].sj-app .sj-side .sj-hs button{flex:1 1 0;min-height:56px;p
 .dk-cats button{min-height:88px;line-height:1.5}.dk-cats small{display:block;font-family:var(--font-body);font-size:var(--text-md)}
 .alt{display:block;text-align:center;font-weight:700;padding:var(--space-xs);border:2px solid currentColor;border-radius:.9rem;margin-block:var(--space-xs);color:inherit;text-decoration:none}
 .hostcode .word{letter-spacing:.04em;white-space:nowrap;font-size:clamp(1.5rem,8vw,2.4rem)}
+.inv{margin-block:var(--space-xs) var(--space-md)}body[data-g]:not([data-x=""]) .inv button.big{margin-top:0;padding-block:10px;line-height:1.35;text-wrap:balance}.inv-f label{display:block;margin-block:var(--space-sm) var(--space-2xs);font-weight:700}.inv-f textarea{min-height:0;font-size:1rem;line-height:1.5;resize:none}
+.hostcode.mini{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-block:var(--space-xs) var(--space-sm)}.hostcode.mini b{white-space:nowrap}
 .nums li{padding-block:.2rem}.nums li.dead{text-decoration:line-through;opacity:.5}
 .pts{display:flex;align-items:center;gap:var(--space-2xs);background:var(--color-card);color:var(--color-ink);border-radius:.9rem;padding:var(--space-2xs) var(--space-xs);margin-block:var(--space-3xs)}
 .pts>b{flex:1;min-width:0}.pts small{display:block;font-weight:400;font-size:.8rem}.pts>span{min-width:2ch;text-align:center;font-weight:700}.pts button{min-height:44px}
@@ -975,7 +977,7 @@ const rep=(w='q')=>btn('sw',REP[w],'rep');
 const LVN=['','سهل','متوسط','صعب'],lvl=n=>LVN[n]?`<p class="lvl l${+n}">${LVN[n]}</p>`:'';
 let acts={},tick,ac;
 const stop=()=>clearInterval(tick);
-function show(html,a){document.body.classList.remove('sj-app');acts=a||{};$.innerHTML=html;scrollTo(0,0)}
+function show(html,a){const f=document.activeElement,on=f&&f.closest&&f.closest('.inv')?f.tagName:'';document.body.classList.remove('sj-app');acts={inv:invite,...a};$.innerHTML=html;scrollTo(0,0);const e=on&&$.querySelector('.inv '+on);if(e){e.focus({preventScroll:true});if(e.select)e.select()}}
 $.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&acts[b.dataset.a])acts[b.dataset.a](b.dataset.v,b)});
 const btn=(a,t,c='',v='')=>`<button type="button" class="${c}" data-a="${a}" data-v="${v}">${t}</button>`;
 let quiet=false;try{quiet=localStorage.getItem('quiet')==='1'}catch(e){}
@@ -1289,7 +1291,7 @@ else if(s.ph==='g')b=`<div class="box center"><p class="vh"><b>الدور على
 else if(o)b=`<div class="box center"><p class="vh"><b>دور قائد ${T} يكتب التلميح</b></p>${note}<p>القائد يشوف الألوان من جواله بزر «أنا قائد»، ويكتب تلميحه هنا.</p>${cnBoard(g.cells(),'')}${cnForm(err,typed)}</div>`;
 else if(!see)b=`<div class="box center">${note}<p>عطوا الجوال لـ</p><div class="word">قائد ${T}</div><p>الباقين لا يطالعون الشاشة، لأن الألوان بتطلع.</p>${btn('see','أنا القائد، افتح الخريطة','p big')}</div>`;
 else b=`<div class="box center"><p class="vh"><b>يا قائد ${T}، اكتب تلميحك</b></p><p>كلماتكم بلون فريقكم. انتبه للقنبلة!</p>${cnBoard(g.cells(true),'')}${cnForm(err,typed)}${btn('hide','أخفِ الخريطة','big')}</div>`;
-show(`${head(k,G[k].n)}${o&&!s.log.length?codeBox(o):''}${scores([0,1].map(i=>TM[i]+(TM[i]===LT_(i)?'':[' (أحمر)',' (أزرق)'][i])+'، باقي له'),[g.left(0),g.left(1)],end?s.win:s.turn)}${b}${cnLog(s.log)}<div class="row">${btn('u','تراجع عن آخر خطوة')}${btn('n','لوحة جديدة')}</div>${o&&s.log.length?codeBox(o):''}`,
+show(`${head(k,G[k].n)}${o&&!s.log.length?codeBox(o,r):''}${scores([0,1].map(i=>TM[i]+(TM[i]===LT_(i)?'':[' (أحمر)',' (أزرق)'][i])+'، باقي له'),[g.left(0),g.left(1)],end?s.win:s.turn)}${b}${cnLog(s.log)}<div class="row">${btn('u','تراجع عن آخر خطوة')}${btn('n','لوحة جديدة')}</div>${o&&s.log.length?codeBox(o,1):''}`,
 {copy:o?copyCode(o):()=>{},see:()=>{see=true;draw()},hide:()=>{see=false;draw()},num:cnPick,send:()=>cnSend(([t,n])=>{typed=t;err=g.say(t,n);draw()}),
 a:x=>{const v=+String(x).replace('#','');if(v===200)g.pass();else if(v>=100){g.hit(v-100);mark=-1}else if(!g.s.open[v])mark=mark===v?-1:v;else return;draw()},
 u:()=>{if(g.undo())draw()},n:()=>{r++;fresh();draw()}});
@@ -1328,8 +1330,21 @@ const mCard=(r,extra='')=>`<div class="role" style="background:${mLook(r).bg}"><
 const mates=(role,i,names)=>{if(!isBad(role[i]))return'';const m=role.map((r,j)=>j!==i&&isBad(r)?names[j]+' ('+r+')':'').filter(Boolean);return m.length?`<p><b>معك: ${m.join('، ')}</b></p>`:''};
 
 // ---- shared pieces ----
-const codeBox=o=>`<div class="box center hostcode"><p>كود الغرفة</p><div class="word" dir="ltr">${dash(o.code)}</div><button type="button" class="copy" data-a="copy">انسخ الكود</button><p class="mute">كل واحد يفتح الموقع من جواله ويضغط «ادخل بكود المضيف».</p></div>`;
-const copyCode=o=>()=>{const b=$.querySelector('.copy');navigator.clipboard?.writeText(dash(o.code)).then(()=>b.textContent='انتسخ',()=>b.textContent='انقلوه بأيديكم')};
+/* the invitation: one button at the top of every page with a code. The state belongs to the code, so a redraw keeps it.
+   The public page runs inside a frame whose own address nobody can open, so there the message carries the public link */
+const PUBL='https://claude.ai/artifact/1TNhLmDCqyExg8FCKBtE4J',INV={code:'',st:0,msg:'',n:0};
+const invLink=code=>window.top!==window||!/^https?:$/.test(location.protocol)||/(^|\.)(claude\.(ai|site)|claudeusercontent\.com)$/.test(location.hostname)?PUBL:location.origin+location.pathname+'?r='+code+'#join';
+const copyText=async t=>{try{if(navigator.clipboard){await Promise.race([navigator.clipboard.writeText(t),new Promise((_,no)=>setTimeout(no,1500))]);return true}}catch(e){}
+const was=document.activeElement,x=document.createElement('textarea');x.value=t;x.readOnly=true;x.setAttribute('aria-hidden','true');x.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(x);x.select();x.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();if(was&&was.focus)was.focus({preventScroll:true});return ok};
+const invLabel=code=>INV.code===code&&INV.st===1?'انتسخ ✓ الصقه بالقروب':'انسخ الرابط وارسله بقروب العيال';
+const invField=code=>INV.code===code&&INV.st===2?`<label for="invt">انسخوه من هنا</label><textarea id="invt" rows="5" readonly dir="auto">${esc(INV.msg)}</textarea>`:'';
+const invBox=(k,code)=>`<div class="inv" data-k="${k}" data-code="${esc(code)}"><button type="button" class="p big" data-a="inv">${invLabel(code)}</button><p class="inv-s visually-hidden" role="status"></p><div class="inv-f">${invField(code)}</div></div>`;
+const invShow=say=>{const e=$.querySelector('.inv');if(!e||e.dataset.code!==INV.code)return;const had=e.querySelector('textarea')===document.activeElement;e.querySelector('button').textContent=invLabel(INV.code);e.querySelector('.inv-s').textContent=say;e.querySelector('.inv-f').innerHTML=invField(INV.code);const t=e.querySelector('textarea');if(t){t.focus({preventScroll:true});t.select()}else if(had)e.querySelector('button').focus({preventScroll:true})};
+const invite=async(_,b)=>{const{k,code}=b.closest('.inv').dataset,n=++INV.n,msg=`تعالوا العبوا معنا «${G[k].n}» في لمتكم\n${invLink(code)}\nكود الدخول: ${code.length===9?'\u200e'+dash(code):code}`;
+const ok=await copyText(msg);if(n!==INV.n)return;Object.assign(INV,{code,msg,st:ok?1:2});invShow(ok?'انتسخ الرابط. الصقه بالقروب.':'ما قدرنا ننسخه. انسخوه من المربع.');
+if(ok)setTimeout(()=>{if(n===INV.n){INV.st=0;invShow('')}},6000)};
+const codeBox=(o,small)=>small?`<div class="hostcode mini"><span>كود الغرفة <b dir="ltr">${dash(o.code)}</b></span><button type="button" class="copy" data-a="copy">انسخ الكود</button></div>`:`<div class="box center hostcode">${invBox(KIND[o.kind],o.code)}<p>كود الغرفة</p><div class="word" dir="ltr">${dash(o.code)}</div><button type="button" class="copy" data-a="copy">انسخ الكود</button><p class="mute">كل واحد يفتح الموقع من جواله ويضغط «ادخل بكود المضيف».</p></div>`;
+const copyCode=o=>()=>{const b=$.querySelector('.copy');copyText(dash(o.code)).then(ok=>b.textContent=ok?'انتسخ':'انقلوه بأيديكم')};
 const numbered=names=>`<ol class="nums">${names.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 const newRoom=(kind,n,opt=0)=>{const o={kind,n,opt,seed:Math.random()*65536|0,paid:1};o.code=pack(o);return o};
 
@@ -1362,7 +1377,7 @@ if(kind===1)return hostDakheel(k,o,names,pts);hostTabiq(k,o,names,pts)});
 teams(k,()=>{const o=newRoom(kind,2,opt);kind===4?hostBoard(k,o):hostClock(k,o)})}
 const myCard=(o,names,d,back)=>choose(o.k,'وش اسمك؟',names,x=>{const i=names.indexOf(x);card(o.k,i===d.d?`<div class="word">أنت الامبوستر</div><p>الفئة: ${d.cat}</p>`:`<p>الكلمة السرية (${d.cat})</p><div class="word">${d.word}</div>`,back)});
 function hostDakheel(k,o,names,pts){o.k=k;const N=names.length,cat=catOf(o,CATS),pool=deck(o,CATS[cat],MORE.cats[cat]),ROUNDS=5;let r=0;
-const lobby=()=>show(`${head(k,'الجولة '+ar(r+1)+' من '+ar(ROUNDS))}${codeBox(o)}${numbered(names)}<p class="center mute">الفئة: ${cat}. قولوا للكل: اختاروا رقمكم، وتأكدوا إنكم على الجولة ${ar(r+1)}.</p>${btn('me','كرتي أنا','big')}${btn('go','الكل شاف دوره، ابدأوا السوالف','p big')}`,{copy:copyCode(o),me:()=>myCard(o,names,rolesOf(o,r),lobby),go:talk});
+const lobby=()=>show(`${head(k,'الجولة '+ar(r+1)+' من '+ar(ROUNDS))}${codeBox(o,r)}${numbered(names)}<p class="center mute">الفئة: ${cat}. قولوا للكل: اختاروا رقمكم، وتأكدوا إنكم على الجولة ${ar(r+1)}.</p>${btn('me','كرتي أنا','big')}${btn('go','الكل شاف دوره، ابدأوا السوالف','p big')}`,{copy:copyCode(o),me:()=>myCard(o,names,rolesOf(o,r),lobby),go:talk});
 const talk=()=>{const first=one(names);show(`${head(k,'وقت السوالف')}<div class="box center"><p>يبدأ <b>${first}</b>. سولفوا جولتين، كل واحد يقول كلمة لها علاقة.</p><div class="time" id="tm"></div></div>${btn('v','يلا نصوّت','p big')}${btn('b','رجوع للكود','big')}`,{v:()=>{stop();const votes=[];pass(k,names,(i,nx)=>choose(k,'صوتك سري. مين الامبوستر برأيك؟',names.filter((_,j)=>j!==i),x=>{votes[i]=names.indexOf(x);nx()}),()=>reveal(votes))},b:()=>{stop();lobby()}});timer(300)};
 const reveal=votes=>{const{d,word}=rolesOf(o,r),tally=names.map((_,j)=>votes.filter(v=>v===j).length),caught=tally[d]>0&&tally.every((t,j)=>j===d||t<tally[d]);
 const opts=shuf([word,...shuf(pool.filter(x=>x!==word),rng(o.seed,r+50)).slice(0,7)],rng(o.seed,r+90));
@@ -1370,12 +1385,12 @@ show(`${head(k,'الكشف')}<div class="box center"><p>الامبوستر كا�
 const table=`<div class="box center"><p>الكلمة</p><div class="word">${word}</div><p>${hit?'الامبوستر خمّنها صح!':v?'الامبوستر خمّن «'+v+'» وغلط.':'الامبوستر ما خمّن.'}</p></div><div class="box"><h3>الأصوات</h3><ul>${names.map((x,i)=>`<li>${x}: ${ar(tally[i])}</li>`).join('')}</ul></div>`;
 const finish=()=>{champ(k,names,pts);$.insertAdjacentHTML('beforeend',table)};if(r>=ROUNDS)return finish();
 show(`${head(k,'نتيجة الجولة')}${table}${scores(names,pts)}${btn('nx','الجولة الجاية','p big')}${btn('end','خلّصوا واحسبوا الفايز','big')}`,{nx:lobby,end:finish})}})};lobby()}
-function hostTabiq(k,o,names,pts){const q=deck(o,MATCH,[]);let r=0;const draw=()=>{show(`${head(k,'السؤال '+ar(r+1))}${codeBox(o)}<div class="box center">${modeTag(r)}<h3>${nth(q,r)}</h3><p class="mute">كل واحد يكتب جوابه بجواله، وبعدين ورّوا بعض وزيدوا النقاط.</p></div>${names.map((x,i)=>`<div class="pts"><b>${x}</b><span>${ar(pts[i])}</span>${btn('m','ناقص','',i)}${btn('p','زائد','t',i)}</div>`).join('')}${btn('nx','السؤال التالي','p big')}${btn('end','خلّصوا واحسبوا الفايز','big')}`,{copy:copyCode(o),m:v=>{pts[+v]--;draw()},p:v=>{pts[+v]++;draw()},nx:()=>{r++;draw()},end:()=>champ(k,names,pts)})};draw()}
+function hostTabiq(k,o,names,pts){const q=deck(o,MATCH,[]);let r=0;const draw=()=>{show(`${head(k,'السؤال '+ar(r+1))}${codeBox(o,r)}<div class="box center">${modeTag(r)}<h3>${nth(q,r)}</h3><p class="mute">كل واحد يكتب جوابه بجواله، وبعدين ورّوا بعض وزيدوا النقاط.</p></div>${names.map((x,i)=>`<div class="pts"><b>${x}</b><span>${ar(pts[i])}</span>${btn('m','ناقص','',i)}${btn('p','زائد','t',i)}</div>`).join('')}${btn('nx','السؤال التالي','p big')}${btn('end','خلّصوا واحسبوا الفايز','big')}`,{copy:copyCode(o),m:v=>{pts[+v]--;draw()},p:v=>{pts[+v]++;draw()},nx:()=>{r++;draw()},end:()=>champ(k,names,pts)})};draw()}
 const modeTag=r=>r%2?'<p class="mode"><b>اختلف</b>: اكتب شي ما يكتبه غيرك. الجواب الفريد بنقطتين.</p>':'<p class="mode"><b>طابق</b>: اكتب اللي تتوقعهم يكتبونه. نقطة عن كل واحد طابقك.</p>';
 function hostBoard(k,o){codePlay(k,o)}
-function hostClock(k,o){const s=[0,0];let turn=0,turns=0;
-const draw=()=>show(`${head(k,G[k].n)}${codeBox(o)}${scores(TM,s,turn)}<div class="box center"><p class="mute">الدور رقم ${ar(turns+1)}</p><p>الدور على <b>${TM[turn]}</b>. واحد منهم ياخذ الكروت من جواله، وأنت احسب الوقت.</p><div class="time" id="tm"></div>${btn('go','ابدأ الدقيقة','p big')}</div><div class="row">${btn('p','نقطة صح','t')}${btn('m',k==='qool'?'قال ممنوع':'ناقص','neg')}${btn('nx','الفريق التالي')}</div>${btn('end','خلّصوا واحسبوا الفايز','big')}`,
-{copy:copyCode(o),go:()=>timer(60),p:()=>{s[turn]++;keepClock()},m:()=>{s[turn]--;keepClock()},nx:()=>{stop();turns++;turn=1-turn;draw()},end:()=>{stop();champ(k,TM,s)}});
+function hostClock(k,o){const s=[0,0];let turn=0,turns=0,on=false;
+const draw=()=>show(`${head(k,G[k].n)}${codeBox(o,on)}${scores(TM,s,turn)}<div class="box center"><p class="mute">الدور رقم ${ar(turns+1)}</p><p>الدور على <b>${TM[turn]}</b>. واحد منهم ياخذ الكروت من جواله، وأنت احسب الوقت.</p><div class="time" id="tm"></div>${btn('go','ابدأ الدقيقة','p big')}</div><div class="row">${btn('p','نقطة صح','t')}${btn('m',k==='qool'?'قال ممنوع':'ناقص','neg')}${btn('nx','الفريق التالي')}</div>${btn('end','خلّصوا واحسبوا الفايز','big')}`,
+{copy:copyCode(o),go:()=>{if(!on){on=true;draw()}timer(60)},p:()=>{s[turn]++;keepClock()},m:()=>{s[turn]--;keepClock()},nx:()=>{stop();on=true;turns++;turn=1-turn;draw()},end:()=>{stop();champ(k,TM,s)}});
 const keepClock=()=>{const b=$.querySelectorAll('.score b');b.forEach((x,i)=>x.textContent=s[i])};draw()}
 
 // ---- mafia and the traitor night: roles, night, morning, vote ----
@@ -1469,7 +1484,7 @@ let shown='',peek=false,until=0,untilKey='';
 const NG={}; // drawings the new games add to every phone's view
 const seg_=(l,o,on,a,i,note='')=>`<fieldset class="seg${o.length>5||(o.length>3&&o.some(x=>x.length>6))?' many':''}"><legend>${l}</legend><div>${o.map((x,j)=>`<button type="button" data-a="${a}" data-v="${i}:${j}" aria-pressed="${Array.isArray(on)?on.includes(j):j===on}">${x}</button>`).join('')}</div>${note?`<p class="note">${note}</p>`:''}</fieldset>`;
 let sel_=[]; // answers picked on a page of several questions, before they are sent
-function viewHTML(v){let h='';if(v.me)h+=`<p class="mine">${esc(v.me)}</p>`;if(v.gold)h+='<p class="goldtag">ذهب! النقاط دبل</p>';h+=lvl(v.lv);if(v.h)h+=`<p class="vh${v.big?' big':''}"><b>${esc(v.h)}</b></p>`;
+function viewHTML(v){let h='';if(v.me)h+=`<p class="mine">${esc(v.me)}</p>`;if(v.gold)h+='<p class="goldtag">ذهب! النقاط دبل</p>';h+=lvl(v.lv);if(v.h)h+=`<p class="vh${v.big?' big':''}"><b>${esc(v.h)}</b></p>`;if(v.inv&&LIVE&&LIVE.host)h+=invBox(LIVE.game,LIVE.code);
 if(v.t!=null)h+='<div class="time" id="tm"></div>';
 if(v.secret){h+=peek?`<div class="secret">${v.secret.label?`<p>${esc(v.secret.label)}</p>`:''}<div class="word">${esc(v.secret.word)}</div>${(v.secret.more||[]).map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:'';h+=btn('peek',peek?'أخفِ دوري':'اضغط وشوف دورك',peek?'':'p big')}
 if(v.word)h+=v.word.length===1&&CURK==='darb'?`<div class="let"><b>${esc(v.word)}</b></div>`:`<div class="word">${esc(v.word)}</div>`;
@@ -5864,18 +5879,18 @@ return{of,mem,shuffle(){mix(r.players.filter(p=>!out(p))).forEach((p,i)=>side[p.
 const sides=(r,go)=>go(r.T_);
 
 // ---- the room before the game: one page with the code, the teams and the settings ----
-lobby=r=>{const k=r.game;r.T_=mkT(r);r.lead=[];let err='',copied='';
+lobby=r=>{const k=r.game;r.T_=mkT(r);r.lead=[];let err='';
 NG.off=false;const draw=()=>{const S=seen_(k,'solo'),c=cf(k),N=teamN(k),T=r.T_;r.rl=NG.rules(k,true);r.out=c.play===0;r.onJoin=draw;
 const P=r.players.filter(p=>!(r.out&&p.pid==='host'));if(N)P.forEach(p=>T.of(p.pid));
 const need=MIN[k]-P.length,two=TWO(k,c),thin=N?[...Array(N).keys()].filter(t=>T.mem(t).length<two):[];
 const why=need>0?`باقي ${need===1?'لاعب واحد':need===2?'لاعبين':ar(need)+' لاعبين'} ونقدر نبدأ`:thin.length?`${thin.map(t=>LT[t]).join(' و')} ${two>1?'يحتاج لاعبين اثنين':'ما فيه أحد'}`:'';
 const boss=p=>k==='talmiha'&&N?{cap:r.lead[T.of(p.pid)]===p.pid?'✓ أنت القائد، اضغط إذا غيّرت رايك':`أبي أصير القائد${r.lead[T.of(p.pid)]?` (الحين ${pname(r,r.lead[T.of(p.pid)])})`:''}`}:{};
-stage(r,p=>{const h=p.pid==='host',o=r.out&&h;return{q:'lobby',h:h?'كود الغرفة':'أنت داخل الغرفة',word:r.code,p:[h?'خلهم يفتحون الموقع، ويضغطون «ادخل بكود المضيف»، ويكتبون الكود واسمهم.':why||'جاهزين! ننتظر المضيف يبدأ.',...(N?[o?'أنت تدير اللعبة بس، وهذي الفرق:':'اختار فريقك:']:[])],...(h&&err?{msg:err}:{}),
+stage(r,p=>{const h=p.pid==='host',o=r.out&&h;return{q:'lobby',...(h?{inv:1}:{}),h:h?'كود الغرفة':'أنت داخل الغرفة',word:r.code,p:[h?'خلهم يفتحون الموقع، ويضغطون «ادخل بكود المضيف»، ويكتبون الكود واسمهم.':why||'جاهزين! ننتظر المضيف يبدأ.',...(N?[o?'أنت تدير اللعبة بس، وهذي الفرق:':'اختار فريقك:']:[])],...(h&&err?{msg:err}:{}),
 ...(N?{tp:[...Array(N).keys()].map(t=>({me:!o&&T.of(p.pid)===t,p:T.mem(t).map(x=>x.name+(r.lead[t]===x.pid?' (القائد)':'')+(x.pid==='host'?' (المضيف)':''))})),...(o?{}:boss(p))}:{list:r.players.map(x=>x.name+(x.pid==='host'?' (المضيف)':''))}),
 ...(h?{}:{set:S.map(s=>`${s.l}: ${labelOf(k,s)}`)})}},
 [[why||(k==='mafia'||k==='ghadr'?'التالي: وزّعوا الأدوار':'ابدأ اللعب'),()=>{if(why)return;if(badQ(k)){err=NEEDQ;return draw()}r.onJoin=null;TM.length=2;TM[0]=LT[0];TM[1]=LT[1];r.T=c.mode?r.T_:undefined;LIVE_GAMES[k](r,c)},why?'big':'p big'],
 ...(N?[['وزّع الفرق عشوائي',()=>{r.lead=[];T.shuffle();draw()}]]:[]),
-[copied||'انسخ رابط الدخول',()=>{(navigator.clipboard?navigator.clipboard.writeText(location.origin+location.pathname+'?r='+r.code+'#join'):Promise.reject()).then(()=>'انتسخ الرابط ✓',()=>'ما انتسخ، عطهم الكود').then(x=>{copied=x;if(LIVE===r&&r.onJoin===draw)draw()})}],
+
 ...(S.length?[{head:'الإعدادات'}]:[]),
 ...S.map(s=>({seg:s.l,o:s.o.map(x=>x[1]),on:at_(k,s),note:noteOf(k,s),pick:j=>{put_(k,s,j);err='';draw()}})),
 ...(k==='sabaq'&&c.type===2?[[`أسئلتي (${ar(myQ().length)})`,()=>{r.onJoin=()=>r.push();editQ(k,draw)}]]:[])],
